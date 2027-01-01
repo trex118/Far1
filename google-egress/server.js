@@ -16,7 +16,7 @@ const server = http.createServer(async (req, res) => {
     const incoming = new URL(req.url, "http://proxy.local");
     const isGstatic = incoming.pathname.startsWith("/__gstatic/");
     const host = isGstatic ? "www.gstatic.com" : "www.google.com";
-    const path = isGstatic ? incoming.pathname.slice(10) : incoming.pathname;
+    const path = isGstatic ? incoming.pathname.slice(11) : incoming.pathname;
     const upstream = new URL("https://" + host + (path.startsWith("/") ? path : "/" + path) + incoming.search);
 
     const headers = new Headers();
@@ -57,7 +57,7 @@ const server = http.createServer(async (req, res) => {
         if (u.hostname === "www.google.com" || u.hostname === "google.com") {
           out.set("location", (process.env.PUBLIC_ORIGIN || "https://farkia-google.koroshfaka.workers.dev") + u.pathname + u.search + u.hash);
         } else if (u.hostname === "www.gstatic.com") {
-          out.set("location", (process.env.PUBLIC_ORIGIN || "https://farkia-google.koroshfaka.workers.dev") + "/__gstatic/" + u.pathname.replace(/^\//,"") + u.search + u.hash);
+          out.set("location", (process.env.PUBLIC_ORIGIN || "https://farkia-google.koroshfaka.workers.dev") + "/__gstatic/" + u.pathname.replace(/^\//, "") + u.search + u.hash);
         }
       } catch {}
     }
@@ -82,7 +82,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "HEAD" || !upstreamRes.body) return res.end();
     const data = Buffer.from(await upstreamRes.arrayBuffer());
     return res.end(data);
-  } catch (e) {
+  } catch {
     res.writeHead(502, {"content-type":"text/plain; charset=utf-8"});
     res.end("Upstream connection failed");
   }
